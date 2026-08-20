@@ -51,11 +51,11 @@
   "Regexp matching the delimiter between a key and its value."
   :type 'regexp)
 
-(defcustom ediff-inis-strip-inline-comments nil
-  "If non-nil, strip trailing \" ; comment\" text from values.
+(defcustom ediff-inis-strip-inline-comments t
+  "If non-nil, strip trailing \" ; comment\" text from lines.
 An inline comment is a delimiter character (\";\" or \"#\")
-preceded by whitespace.  This is off by default because some ini
-dialects allow those characters inside values."
+preceded by whitespace.  Set this to nil for ini dialects that
+allow those characters inside values."
   :type 'boolean)
 
 (defcustom ediff-inis-case-fold nil
@@ -66,12 +66,12 @@ keys differing only in case will still show as differences."
 
 ;;;; Parsing
 
-(defun ediff-inis--strip-inline-comment (value)
-  "Return VALUE with any trailing inline comment removed."
+(defun ediff-inis--strip-inline-comment (line)
+  "Return LINE with any trailing inline comment removed."
   (if (and ediff-inis-strip-inline-comments
-           (string-match "[ \t]+[;#]" value))
-      (substring value 0 (match-beginning 0))
-    value))
+           (string-match "[ \t]+[;#]" line))
+      (substring line 0 (match-beginning 0))
+    line))
 
 (defun ediff-inis--parse-current-buffer ()
   "Parse ini content of the current buffer.
@@ -86,8 +86,9 @@ the whole line and whose VALUE is nil."
     (save-excursion
       (goto-char (point-min))
       (while (not (eobp))
-        (let ((line (buffer-substring-no-properties
-                     (line-beginning-position) (line-end-position))))
+        (let ((line (ediff-inis--strip-inline-comment
+                     (buffer-substring-no-properties
+                      (line-beginning-position) (line-end-position)))))
           (cond
            ;; Blank line or comment: ignore.
            ((string-match-p "\\`[ \t]*\\'" line))
@@ -103,8 +104,7 @@ the whole line and whose VALUE is nil."
                                   "[ \t]*\\(.*?\\)[ \t]*\\'")
                           line)
             (let ((key (match-string 1 line))
-                  (value (ediff-inis--strip-inline-comment
-                          (match-string 2 line))))
+                  (value (match-string 2 line)))
               (push (cons key value) (cdr (assoc current sections)))))
            ;; Anything else: keep verbatim so it is not silently dropped.
            (t
