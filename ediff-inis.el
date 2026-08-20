@@ -1,6 +1,6 @@
 ;;; ediff-inis.el --- Ediff for ini files, ignoring order and comments  -*- lexical-binding: t; -*-
 
-;; Author: Duncan Burke <dbru997@gmail.com>
+;; Author: Claude Fable 5
 ;; Version: 0.1.0
 ;; Package-Requires: ((emacs "26.1"))
 ;; Keywords: convenience, files, tools
